@@ -2,9 +2,49 @@ This is the file where I plan out pieces of the build. It's mainly a place where
 
 ### Testing ENV
 
-https://lokalise.com/blog/how-to-create-a-ruby-gem-testing-suite/
+I just need to make sure that tests automatically set `use_active_record` to false. I already have this present, so yeah.
 
-Using the above tutorial to get a dummy application in for AR testing.
+I think I need to make sure that the DB drops all of the generated tables and re-runs the migrations before the test suite gets run. This makes the most sense, as I will have to make iterative changes to the schema as I build the project. 
+
+#### AR Deletion Setup with Rspec
+```
+require 'active_record'
+require 'database_cleaner'
+
+# Define your PostgreSQL database connection parameters
+ActiveRecord::Base.establish_connection(
+  adapter: 'postgresql',
+  host: 'localhost',     # Replace with your PostgreSQL host
+  database: 'myapp_test',# Replace with your PostgreSQL database name
+  username: 'postgres',  # Replace with your PostgreSQL username
+  password: '',          # Replace with your PostgreSQL password
+  port: 5432             # Replace with your PostgreSQL port (default: 5432)
+)
+
+# Database Cleaner configuration
+RSpec.configure do |config|
+  config.before(:suite) do
+    DatabaseCleaner.clean_with(:deletion)
+  end
+
+  config.before(:each) do
+    DatabaseCleaner.strategy = :transaction
+  end
+
+  config.before(:each, type: :feature) do
+    # Use deletion for feature tests to recreate the database
+    DatabaseCleaner.strategy = :deletion
+  end
+
+  config.before(:each) do
+    DatabaseCleaner.start
+  end
+
+  config.after(:each) do
+    DatabaseCleaner.clean
+  end
+end
+```
 
 ### Optional ActiveRecord Support
 
