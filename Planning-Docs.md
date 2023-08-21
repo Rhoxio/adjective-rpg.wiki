@@ -2,7 +2,7 @@ This is the file where I plan out pieces of the build. It's mainly a place where
 
 ### Optional ActiveRecord Support
 
-Essentially what needs to happen to make this work is an optional include in each class that isn't an interface. 
+Essentially what needs to happen to make this work is an optional inherit from AR in each class that has the potential to be persisted. 
 
 There are some pieces that need to go in to make it work correctly:  
   1. **I need to set up static migrations based on the data in the models.** Ideally, each migration is isolated from other ones so there is an option to use certain pieces of architecture and omit other ones. This means that I need to set it up so if a section of migrations have been run, (or other models inherit from ActiveRecord?) it loads the appropriate association linkages automatically.
