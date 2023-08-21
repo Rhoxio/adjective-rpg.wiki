@@ -1,5 +1,11 @@
 This is the file where I plan out pieces of the build. It's mainly a place where I can write what I need to while planning things out. 
 
+### Testing ENV
+
+https://lokalise.com/blog/how-to-create-a-ruby-gem-testing-suite/
+
+Using the above tutorial to get a dummy application in for AR testing.
+
 ### Optional ActiveRecord Support
 
 Essentially what needs to happen to make this work is an optional inherit from AR in each class that has the potential to be persisted. 
