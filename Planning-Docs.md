@@ -134,3 +134,37 @@ class MyConditionalModel
   end
 end
 ```
+
+----
+
+## NEW PLAN
+
+**The idea for this is to provide good default functionality, but trust them to edit the migration tables as they need to. Not having to homebrew the migrations would be enough utility to get value from it.**
+
+I should really be setting this up like Devise. They use a method in the class body that essentially allows them to set the loaded modules for the class.
+
+This means that I do NOT want to use static classes. EVERYTHING should be includable behavior and be in a module. I will have to rely on them to inherit from AR, so that's out of my hair completely if I set this up correctly.
+
+I assume I can set up a load path and inflect which models have which modules included. I can set default load path to `app/models` unless otherwise specified in the config block/file. This also means that I don't have to care about AR versions specifically - I should be able to get the version like Devise does. 
+
+They get the `devise` method hack by doing this:
+```
+require 'orm_adapter/adapters/active_record'
+
+ActiveSupport.on_load(:active_record) do
+  extend Devise::Models
+end
+```
+
+They have to do this because they also need to include Warden. I don't think I need to do that explicitly and can probably just add a method called `adjective` to `Object` itself. Since I don't want to rely on AR, this seems somewhat reasonable. I don't think there'll be a namespace collision or anything. With this, I should be able to easily see which classes need attributes to be generated for them using inflection.
+
+Instead of extending, I need to include. That include will hold a reference to the `Adjective.configuration` object and will only expose a method called `#adjective`. This will just auto-load the modules it needs from Adjective much like Devise. I can also probably set up a data store here that inflects backwards and simply stores what Models contain which Modules. 
+
+I would still need to set up a load directory, as references to the models would be independent from rake tasks in runtime. It's really a matter of having the data be read in the rake task or having it stored when modules get included. I assume the metadata in the lib itself would be more useful later, so if I can hook it out on inclusion, good!
+
+In order to have it work without AR, I do need to have the instance variables and the correct getters/setters run if `use_active_record` is set to `false`. I think I can case this out and require them to use `init_modulename` to set this up and build the correct instance variables and load the correct data in. This means that the base modules don't need the `init_modulename` method.
+
+This means a few things:
+  1. I really do need to set up a test Rails app. I can test in there with simple Ruby classes as well as AR-inherited classes. 
+  2. I need to rip out the config nasty that I was setting up. I can follow a similar scheme for my migration generation, but it'll be more a matter of loading and inflecting that just reading a config file for stuff.
+  3. I need to ensure that when a module is loaded with `use_active_record` set to `false`, it sets the instance variables and attr_accessor stuff needed. I can get rid of `class_eval` shit if I do this, I think. If there are associations of any kind, I need to ensure that the array values line up correctly. Consideration for specific use-cases is important here, but most of the time I can just use arrays.
