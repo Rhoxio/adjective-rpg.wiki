@@ -21,7 +21,7 @@ end
 
 They have to do this because they also need to include Warden. I don't think I need to do that explicitly and can probably just add a method called `adjective` to `Object` itself. Since I don't want to rely on AR, this seems somewhat reasonable. I don't think there'll be a namespace collision or anything. With this, I should be able to easily see which classes need attributes to be generated for them using inflection.
 
-Instead of extending, I need to include. That include will hold a reference to the `Adjective.configuration` object and will only expose a method called `#adjective`. This will just auto-load the modules it needs from Adjective much like Devise. I can also probably set up a data store here that inflects backwards and simply stores what Models contain which Modules. 
+The extend will hold a reference to the `Adjective.configuration` object and will only expose a method called `#adjective`. This will just auto-load the modules it needs from Adjective much like Devise. I can also probably set up a data store here that inflects backwards and simply stores what Models contain which Modules. 
 
 I would still need to set up a load directory, as references to the models would be independent from rake tasks in runtime. It's really a matter of having the data be read in the rake task or having it stored when modules get included. I assume the metadata in the lib itself would be more useful later, so if I can hook it out on inclusion, good!
 
