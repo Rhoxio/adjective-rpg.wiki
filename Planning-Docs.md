@@ -32,6 +32,10 @@ This means a few things:
   2. I need to rip out the config nasty that I was setting up. I can follow a similar scheme for my migration generation, but it'll be more a matter of loading and inflecting that just reading a config file for stuff.
   3. I need to ensure that when a module is loaded with `use_active_record` set to `false`, it sets the instance variables and attr_accessor stuff needed. I can get rid of `class_eval` shit if I do this, I think. If there are associations of any kind, I need to ensure that the array values line up correctly. Consideration for specific use-cases is important here, but most of the time I can just use arrays.
 
+---
+
+It actually seems like load order is going to matter here. ActiveRecord assumes the table will exist before it will let me make an instance of a model that inherits from it. This makes sense... but it does throw a wrench in the being able to call a method in the method body. I have to do static definitions. This means that I might just consider grouping things together in 'packages'. It's less magic this way anyway, so I think it's fine.
+
 
 ### OLD SHITTY PLAN & Testing ENV
 
