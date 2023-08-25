@@ -36,6 +36,11 @@ This means a few things:
 
 It actually seems like load order is going to matter here. ActiveRecord assumes the table will exist before it will let me make an instance of a model that inherits from it. This makes sense... but it does throw a wrench in the being able to call a method in the method body. I have to do static definitions. This means that I might just consider grouping things together in 'packages'. It's less magic this way anyway, so I think it's fine.
 
+I can see why devise just has you use generators now. It looks like I just may have to go the generator route to be honest. The main problem is that I wanted to inflect, but the act of loading a class triggers the AR shit that looks for the DB table and infers from it - throwing the table not defined stuff. I don't want to override/catch this as it would cause issues and break functionality on ARs side, so it looks like creating a Rails generator is by best bet. 
+
+I feel like this is too bad, because it's just a quirk of the AR load not having a hook or block. I understand why they don't want it open because people will abuse it, but damn man. The inflexibility hurts a little.
+
+Generators it is. I need to come up with a generator schema now.
 
 ### OLD SHITTY PLAN & Testing ENV
 
