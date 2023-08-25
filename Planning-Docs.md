@@ -58,6 +58,13 @@ end
 
 I can just use index 0 for the class name, and the other ones after are the modules you want/have included and need columns for.
 
+#### Ar/Rails Considerations
+`use_active_record` is different from having rails installed. `use_active_record` can be used without Rails. This means that further delegation in the config file is a necessity.
+
+This also means that I need to legit set up another testable app that doesn't include rails functionality - or at the very least doesn't collide with Rails in ANY WAY. This might be a problem, as the Gemspec is what defines the Bundle file. I might need to have specific environments get loaded through separate spec_helpers or something. I think the best way to do this is to just have a `rails_helper` that are only included in the relevant test files themselves. I can load the default stuff in the other test suite and it should keep Rails away from that environment. This also means that two test dbs will need to be present. Complications - yay! I just want to support all 3 types... no AR/Rails, AR Only, and Rails. 
+
+I think abstracting away from using specific Rails generators might be a good idea. They are too context-specific, but damn would it be nice to have the array arguments. I don't want to homebrew a CLI, so maybe the solution is to just have them set ENV variables in standard rake tasks? 
+
 ### OLD SHITTY PLAN & Testing ENV
 
 I just need to make sure that tests automatically set `use_active_record` to false. I already have this present, so yeah.
