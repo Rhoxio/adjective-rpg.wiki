@@ -42,6 +42,20 @@ I feel like this is too bad, because it's just a quirk of the AR load not having
 
 Generators it is. I need to come up with a generator schema now.
 
+It looks like something like this will work:
+```
+class CustomListGeneratorGenerator < Rails::Generators::Base
+  argument :items, type: :array, default: [], banner: 'item1 item2 ...'
+
+  def generate_items
+    items.each do |item|
+      puts "Generating #{item}..."
+      # Add your generator logic here for each item
+    end
+  end
+end
+```
+
 ### OLD SHITTY PLAN & Testing ENV
 
 I just need to make sure that tests automatically set `use_active_record` to false. I already have this present, so yeah.
