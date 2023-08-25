@@ -56,6 +56,8 @@ class CustomListGeneratorGenerator < Rails::Generators::Base
 end
 ```
 
+I can just use index 0 for the class name, and the other ones after are the modules you want/have included and need columns for.
+
 ### OLD SHITTY PLAN & Testing ENV
 
 I just need to make sure that tests automatically set `use_active_record` to false. I already have this present, so yeah.
