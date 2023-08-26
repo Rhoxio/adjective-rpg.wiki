@@ -71,6 +71,8 @@ I just need to make sure that tests automatically set `use_active_record` to fal
 
 I think I need to make sure that the DB drops all of the generated tables and re-runs the migrations before the test suite gets run. This makes the most sense, as I will have to make iterative changes to the schema as I build the project. 
 
+I decided to just go with Thor tasks. I'm not exactly sure how this will play with the rest of it, but it seems like the Thorfile might work as the entry point? 
+
 #### AR Deletion Setup with Rspec
 ```
 require 'active_record'
