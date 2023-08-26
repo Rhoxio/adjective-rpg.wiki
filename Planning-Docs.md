@@ -65,6 +65,8 @@ This also means that I need to legit set up another testable app that doesn't in
 
 I think abstracting away from using specific Rails generators might be a good idea. They are too context-specific, but damn would it be nice to have the array arguments. I don't want to homebrew a CLI, so maybe the solution is to just have them set ENV variables in standard rake tasks? 
 
+I ended up going with Thor tasks. They make it a lot easier to accept multiple flags and arguments, and I think they will work by default. I need to check and see if gem inclusion is enough or if I truly need to load the whole ENV in the Thorfile first. It could be a matter of creating the config and then using that path as the include path in the Thorfile that gets generated? I'm not exactly sure. I need to tinker with it. 
+
 ### OLD SHITTY PLAN & Testing ENV
 
 I just need to make sure that tests automatically set `use_active_record` to false. I already have this present, so yeah.
