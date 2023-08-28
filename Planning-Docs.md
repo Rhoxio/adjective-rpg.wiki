@@ -67,6 +67,39 @@ I think abstracting away from using specific Rails generators might be a good id
 
 I ended up going with Thor tasks. They make it a lot easier to accept multiple flags and arguments, and I think they will work by default. I need to check and see if gem inclusion is enough or if I truly need to load the whole ENV in the Thorfile first. It could be a matter of creating the config and then using that path as the include path in the Thorfile that gets generated? I'm not exactly sure. I need to tinker with it. 
 
+---
+JFC why can't Thor just be simple. GPT suggested something like this:
+```
+I understand your concern. If you'd like to avoid generating a separate Thorfile for your gem's tasks, you can try the following approach:
+
+In your gem's lib/adjective.rb file, after defining the Adjective module and its configuration, load your Thor tasks:
+ruby
+Copy code
+# lib/adjective.rb
+
+# ... (other code)
+
+# Load the Thor tasks when the gem is required
+Dir[File.join(File.dirname(__FILE__), 'adjective', 'tasks', '**', '*.thor')].each do |thor_file|
+  require thor_file
+end
+Then, in your main application or where you want to use the Thor tasks, you can require your gem and directly use the tasks:
+ruby
+Copy code
+# application.rb or wherever you want to use the tasks
+
+require 'adjective'
+
+# Now you can directly use the Thor tasks without generating a separate Thorfile
+This approach doesn't require generating a separate Thorfile because the tasks are loaded directly from your gem's lib/adjective/tasks directory. The key is to load the tasks when the gem itself is required, as shown in the first code snippet.
+
+By doing this, you'll have a cleaner way to include and use the Thor tasks from your gem without the need for an additional Thorfile specific to the gem tasks.
+```
+
+The class namespacing messes up how I need to load the config file, but using a Thorfile has it work just fine. IDK why a require relative isn't doing the same EXACT thing in the thorfile as it's doing in the .thor file. Who knows? 
+
+Might just have it generate the damn Thorfile for them. But I'm not sure if the `require 'adjective'` line will do the same thing as `require_relative`.
+
 ### OLD SHITTY PLAN & Testing ENV
 
 I just need to make sure that tests automatically set `use_active_record` to false. I already have this present, so yeah.
