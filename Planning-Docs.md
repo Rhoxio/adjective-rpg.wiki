@@ -100,6 +100,11 @@ The class namespacing messes up how I need to load the config file, but using a 
 
 Might just have it generate the damn Thorfile for them. But I'm not sure if the `require 'adjective'` line will do the same thing as `require_relative`.
 
+---
+I ended up going with standard Rake Tasks. This removed a dependency on Thor and allows the end-user to just copy-paste the task settings into a standard Rakefile instead of having to have a task to create the Thorfile with a Rake task and/or having to create the file manually. This just seemed like a much better idea and didn't really cause any more dev overhead since the number of tasks is low. 
+
+I also added in better error handling/messaging. It's not abstracted out into a class and is all hard-coded in the tasks for now, but it does provide me with a starting point. It's just about time to start working on the actual functionality now. I just need to write tests to ensure that later changes don't break things. 
+
 ### OLD SHITTY PLAN & Testing ENV
 
 I just need to make sure that tests automatically set `use_active_record` to false. I already have this present, so yeah.
