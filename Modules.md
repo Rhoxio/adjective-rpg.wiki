@@ -53,3 +53,6 @@ For stats that are not hp-based. Int, Str, Wis, Crit Rate, hit rate, etc
 
 ## Impressable
 Probably going to be for mental state?
+
+## Event Viewer
+Probably need to make a plugin event viewer that just inflects actions from each module. Any time something happens, it tracks it if it's part of the Adjective ecosystem. Not sure how this will be designed, but it'll probably just be an array of state from the included modules or something. Not exactly sure...
