@@ -6,6 +6,8 @@ Going to riff here and see what I come up with as far as what I ideally need for
 
 This module has responsibility for holding hitpoint values and ensuring that the correct bounds are never exceeded unless otherwise specified for 'overhealing' and/or 'negative hp' values. It will be built with this in mind as will have functionality that emulates these scenarios. I think having common vernacular like 'heal_for', 'dead?' and the built-in anti-overflow systems with those checks might still merit having this be its own module? I'll need to think about it a little more. 
 
+It could be that I integrate this with the Resourcable module itself and this becomes an interface for those attributes. Utility methods, basically. I could also do one for basic mana systems as a strong default, as the logic would be pretty much the same.
+
 ## Imbibable
 `to absorb or assimilate (ideas or knowledge).`
 **The intent of this module is to provide a traditional experience (exp) system.**
