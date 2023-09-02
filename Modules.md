@@ -4,7 +4,7 @@ Going to riff here and see what I come up with as far as what I ideally need for
 `susceptible to physical or emotional attack or harm.`
 **The intent of this module is to emulate a traditional hitpoint value system.**
 
-This module has responsibility for holding hitpoint values and ensuring that the correct bounds are never exceeded unless otherwise specified for 'overhealing' and/or 'negative hp' values. It will be built with this in mind as will have functionality that emulates these scenarios.
+This module has responsibility for holding hitpoint values and ensuring that the correct bounds are never exceeded unless otherwise specified for 'overhealing' and/or 'negative hp' values. It will be built with this in mind as will have functionality that emulates these scenarios. I think having common vernacular like 'heal_for', 'dead?' and the built-in anti-overflow systems with those checks might still merit having this be its own module? I'll need to think about it a little more. 
 
 ## Imbibable
 `to absorb or assimilate (ideas or knowledge).`
@@ -17,6 +17,12 @@ This module has responsibility for tracking and updating exp values. Will take a
 **The intent of this module is to provide inventory systems**
 
 Being able to carry items around is a pretty key part of any game. This is the module to allow for that and will include sorting options.
+
+## Resourcable
+`to be able to derive power from a resource`
+**The intent of this module is to provide resource systems like mana, rage, or combo points.**
+
+This is what defines the resource systems for the game as they pertain to entity-specific functionality. This might even work for Vulnerable, as the logic should be more-or-less the same to be honest. 
 
 ## Statusable
 `there is no good definition for this - to be able to have status effects applied`
