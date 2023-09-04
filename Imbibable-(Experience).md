@@ -15,7 +15,7 @@ class Surrogate
 end
 ```
 
-If you are using Rails, load it in an `after_initialize` block. If you want to pass arguments, use block format:
+If you are using Rails, load it in an `after_initialize` hook. If you want to pass arguments, use block format:
 ```Ruby
 # Without a block
 class RailsModel << ApplicationRecord
