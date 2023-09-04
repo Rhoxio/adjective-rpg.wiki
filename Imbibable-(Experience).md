@@ -86,3 +86,9 @@ class Character
   
 end
 ```
+
+## Usage
+
+Imbibable comes with some utility methods to make managing experience and levels simple. It will check for overflow and underflow values automatically and provides overrides if you decide that you'd like to have functionality that doesn't strictly follow the provided `experience_table`.
+
+If you want to give something experience, you can use the.... method i forgot to add. grant_experience 
