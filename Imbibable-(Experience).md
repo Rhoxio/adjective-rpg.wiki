@@ -64,9 +64,24 @@ class Character
   include Adjective::Imbibable
 
   def initialize
-    self.init_imbibable do |character|
+    init_imbibable do |character|
      character.experience_table = [0, 200, 800, 3200, 12600]
     end
+  end
+  
+end
+```
+
+Passing as an Argument:
+```Ruby
+# character.rb
+
+class Character
+  include Adjective::Imbibable
+
+  def initialize
+    args = {experience_table: [0, 200, 800, 3200, 12600]}
+    init_imbibable(args)
   end
   
 end
