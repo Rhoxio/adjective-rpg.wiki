@@ -89,6 +89,37 @@ end
 
 ## Usage
 
+**These examples will use the above Character class as a baseline.**
+
 Imbibable comes with some utility methods to make managing experience and levels simple. It will check for overflow and underflow values automatically and provides overrides if you decide that you'd like to have functionality that doesn't strictly follow the provided `experience_table`.
 
-If you want to give something experience, you can use the.... method i forgot to add. grant_experience 
+#### Grant Experience
+If you want to give something experience, you can use the `grant_experience` method. Let's use the `Character` class from above as an example:
+
+```Ruby
+Adjective.experience_table = [0, 100, 200, 400, 800, 1600, 3200, 6400, 12800]
+
+character = Character.new
+puts character.total_experience # => 0
+puts character.level # => 1
+
+character.grant_experience(100)
+
+puts character.total_experience # => 100
+puts character.level # => 2
+```
+
+This will automatically trigger level up functionality if the experience gained puts them over a level up threshold. In the case above, level 2 took 100 total_experience.
+
+If for some reason you want to stop them from leveling up automatically, you can pass `suppress_level_up` as an option. `character.grant_experience(100, {suppress_level_up: true})`, for example. This can help give you functionality to award levels after combat instead of in it, or have the character rest (Oblivion style sleeping, for example) before leveling up.
+
+#### Level Up Utilities
+There are some utilities present to help you track experience and level up progress.
+
+You can use `character.max_level?` to check if something is at max level according to the `experience_table` given.
+
+```Ruby
+character.grant_experience(12800)
+character.level # => 9
+character.max_level? # => true
+```
