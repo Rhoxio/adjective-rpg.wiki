@@ -123,3 +123,17 @@ character.grant_experience(12800)
 character.level # => 9
 character.max_level? # => true
 ```
+
+You can use `character.set_level` to set the level of something without having to grant it experience points. For example:
+```Ruby
+character.level #=> 1
+character.set_level(5)
+character.level #=> 5
+character.experience #=> 800
+
+# Can also pass :constrain to stop experience from being awarded up to the baseline for the given level.
+character.level #=> 5
+character.set_level(8, {constrain: true})
+character.level #=> 8
+character.experience #=> 800, not 6400
+```
