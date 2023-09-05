@@ -132,6 +132,13 @@ character.level_up!
 character.level #=> 2
 ```
 
+You can use `character.experience_to_next_level` to check how much experience is needed to level up.
+```Ruby
+character.level #=> 1
+character.grant_experience(95)
+character.experience_to_next_level #=> 5
+```
+
 You can use `character.max_level?` to check if something is at max level according to the `experience_table` given.
 
 ```Ruby
