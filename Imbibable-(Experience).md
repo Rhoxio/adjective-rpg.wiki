@@ -116,6 +116,22 @@ If for some reason you want to stop them from leveling up automatically, you can
 #### Level Up Utilities
 There are some utilities present to help you track experience and level up progress.
 
+You can use `character.level_up?` to check if a character is ready to level up.
+```Ruby
+character.level #=> 1
+character.experience #=> 0 
+character.experience = 100
+character.level_up? #=> true
+```
+
+You can use `character.level_up!` to level a character up based on their `total_experience` and the `experience_table` supplied.
+```Ruby
+character.level #=> 1
+character.experience = 100
+character.level_up!
+character.level #=> 2
+```
+
 You can use `character.max_level?` to check if something is at max level according to the `experience_table` given.
 
 ```Ruby
@@ -136,4 +152,18 @@ character.level #=> 5
 character.set_level(8, {constrain: true})
 character.level #=> 8
 character.experience #=> 800, not 6400
+```
+
+You can use `character.grant_levels` in a similar fashion to `set_level`. It just adds instead of setting them directly.
+```Ruby
+character.level #=> 1
+character.grant_levels(4)
+character.level # => 5
+character.experience # => 800
+
+# Can also pass :constrain to stop experience from being awarded
+character.level # => 5
+character.grant_levels(3, {constrain: true})
+character.level # => 8
+character.experience # => 800, not 6400
 ```
