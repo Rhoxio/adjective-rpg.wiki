@@ -1,6 +1,6 @@
 This is the file where I plan out pieces of the build. It's mainly a place where I can write what I need to while planning things out. 
 
-## NEW PLAN
+## NEW MIGRATIONS PLAN
 
 **The idea for this is to provide good default functionality, but trust them to edit the migration tables as they need to. Not having to homebrew the migrations would be enough utility to get value from it.**
 
@@ -94,6 +94,7 @@ require 'adjective'
 This approach doesn't require generating a separate Thorfile because the tasks are loaded directly from your gem's lib/adjective/tasks directory. The key is to load the tasks when the gem itself is required, as shown in the first code snippet.
 
 By doing this, you'll have a cleaner way to include and use the Thor tasks from your gem without the need for an additional Thorfile specific to the gem tasks.
+
 ```
 
 The class namespacing messes up how I need to load the config file, but using a Thorfile has it work just fine. IDK why a require relative isn't doing the same EXACT thing in the thorfile as it's doing in the .thor file. Who knows? 
@@ -105,7 +106,76 @@ I ended up going with standard Rake Tasks. This removed a dependency on Thor and
 
 I also added in better error handling/messaging. It's not abstracted out into a class and is all hard-coded in the tasks for now, but it does provide me with a starting point. It's just about time to start working on the actual functionality now. I just need to write tests to ensure that later changes don't break things. 
 
-### OLD SHITTY PLAN & Testing ENV
+#### I DITCHED THOR AND WENT WITH PLAIN RAKE TASKS
+This is just so much more portable and didn't require installation backflips. 
+---
+
+## Module Ideation
+
+### Imbibable
+This one was relatively simple to put together. I was able to abstract everything I needed somewhat easily using ClassMethods and ModuleMethods respectively. The logic for experience and the required optional exception thinking was mostly taken care of by me from 4 years ago in the old Adjective repo - so go me! Fully tested in Rails and non-rails envs as it stands. The trickiest thing was setting up Rails exceptions for setting aliases, but it wasn't that big of a deal. I used something like this:
+```
+if defined?(Rails) && Adjective.configuration.use_rails
+  self.class.send(:alias_attribute, :experience, :total_experience)
+else
+  self.class.send(:alias_method, :experience, :total_experience)
+  self.class.send(:alias_method, :experience=, :total_experience=)
+end
+```
+
+I need to alias the attribute so AR/Rails knew what to do with the getter/setters. This solution should work fine unless I need to drastically change the configs.
+
+### Resourcable/Vulnerable
+I come to a crossroads with this module both from a technical and semantic standpoint. Do I simply write the Resourcable module and have it implement Vulnerable, or do I abstract Vulnerable into its own module? 
+
+My developer brain goes, "the functionality is essentially the same, so just write Resourcable and extend Vulnerable with it and use the utility methods in there so you don't have duplication". 
+
+My semantics brain goes, "it should be explicitly a defined module due to the hidden complexity of hitpoint values and will probably end up fucking up the migrations or making them much harder to use in this context". 
+
+It's another situation where I hate AR for not letting me hook into shit BEFORE it goes to look at the tables and intuit the attributes from them, because catching the error is just not the right answer. I really wish they didn't make you inherit from it even thought I do get why it makes sense from a code execution and initialization standpoint. Please give me a block or something Rails devs. I can't promise it won't be abused by everyone, but I can promise that I'd use it responsibly. 
+
+Wait... it won't fuck up the migrations! I can still have the base module defined and work with the module methods. 
+
+If this is the case, then I can just use Resourcable as the base set of functionality and make sure it's declared in the correct part of the class. I can just have it pass its block arguments down (I think...) and that should solve the block scoping issue. I can do it this way and literally just extend it.
+
+Ok, thats the plan. Now, how am I going to design the data schema to support a wide range of operations? 
+
+#### Resourcable Considerations
+
+This module is meant to basically handle logic for explicit ranges of values. A good example of this might be Rage, Combo Points, or Mana. They all deal with a top-end (full) and bottom-end (empty) value and would need percentage calculations and things of that nature.
+
+I think this needs to be a module that gets included on a child class and provides easy access to the eigenclass. It comes down to having to configure a bunch of stuff in class initialization or leaving the class itself encapsulated, so I think the child class piece makes a lot more sense. 
+
+Can do something so `character.mana.max?` still works. This makes it so I have to basically set it up so the class... somehow works with and without AR? This can probably be done with the same strategy used in Imbibable. 
+
+I am going to have to trust the user to set their instance variables if they don't use Rails/AR/ORM stuff. This seems flexible enough to work.  In fact, the more I think about it, the more I feel like it's the only sensible way to approach it. Otherwise, you end up with context and load order dependencies which would just break everything.
+
+**Modular without child or eigen dependencies does fit. Going with the child class object instance approach.**
+
+I can follow one of two initial paths here: typed strong defaults or loose flexible inputs and naming. Both will eventually have to exist. I think starting off with generalized terms is probably a good starting point. I can always inflect from the eigenclass and generate name-specific methods if I need to. 
+
+Some examples of data and methods might be:
+```
+current_value
+max_value
+min_value 
+
+percentage
+max?
+min?
+remaining
+to_full
+
+overflow/underflow checks...
+# utility with hooks to prevent over/under
+add
+subtract
+```
+
+This is a good starting point. I'll go with this and iterate from here. 
+
+---
+## OLD SHITTY PLAN & Testing ENV
 
 I just need to make sure that tests automatically set `use_active_record` to false. I already have this present, so yeah.
 
