@@ -113,7 +113,7 @@ Another feature of the Resourcable module is bounds management. You don't want t
 
 If you do need to directly alter the values, you have methods to help you manage this.
 
-```
+```Ruby
 # Normalizing against Both max and min bounds
 
 character.mana.maximum = 100
@@ -136,7 +136,7 @@ character.mana.value #=> 200
 
 You can also override the default normalization by passing an `:underflow` or `:overflow` option with a boolean as a value. You can do this with any of the arithmetic methods. It would look like this:
 
-```
+```Ruby
 # Allow Overflow
 character.mana.minimum = 0
 character.mana.maximum = 100
