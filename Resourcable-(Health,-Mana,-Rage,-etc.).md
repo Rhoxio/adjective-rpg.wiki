@@ -83,6 +83,9 @@ character.mana.add(10) #=> 10
 character.mana.value #=> 10
 character.mana.subtract(5) #=> 5
 
+# Check how much of a resource is missing
+character.mana.maximum #=> 200
+
 # Check percentages 
 character.mana.value #=> 10
 character.mana.maximum #=> 200
@@ -99,3 +102,13 @@ character.mana.value #=> 10
 character.mana.adjust(-10) #=> 0
 character.mana.adjust(50) #=> 50
 ```
+
+### Bounds (Overflow, Underflow, Normalization)
+
+**It is generally advised to use the methods defined in Resourcable instead of adding and subtracting directly on the `total_value` value itself.** 
+
+Using these utility methods automatically uses bounds checking to ensure that values set to `total_value` do not exceed `max_value` and do not go under `min_value`. This ensures that you don't run into issues with underflow and overflow issues and have to normalize the values yourself.
+
+If you do need to directly alter the values, you have methods to help you manage this.
+
+
