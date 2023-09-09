@@ -85,6 +85,8 @@ character.mana.subtract(5) #=> 5
 
 # Check how much of a resource is missing
 character.mana.maximum #=> 200
+character.mana.value #=> 10
+character.mana.missing #=> 190
 
 # Check percentages 
 character.mana.value #=> 10
@@ -105,10 +107,49 @@ character.mana.adjust(50) #=> 50
 
 ### Bounds (Overflow, Underflow, Normalization)
 
+Another feature of the Resourcable module is bounds management. You don't want to have something drink a mana potion and have 120/100 mana all of a sudden, right? If you use the methods defined above for your arithmetic, you gain the advantage of not having to worry about overflow and underflow values by default. 
+
 **It is generally advised to use the methods defined in Resourcable instead of adding and subtracting directly on the `total_value` value itself.** 
 
-Using these utility methods automatically uses bounds checking to ensure that values set to `total_value` do not exceed `max_value` and do not go under `min_value`. This ensures that you don't run into issues with underflow and overflow issues and have to normalize the values yourself.
-
 If you do need to directly alter the values, you have methods to help you manage this.
+
+```
+# Normalizing against Both max and min bounds
+
+character.mana.maximum = 100
+character.mana.value = 110
+character.mana.normalize!
+character.mana.value #=> 100
+
+# Normalizing against min bound (min_value)
+character.mana.minimum = 0
+character.mana.value = -10
+character.mana.normalize_min!
+character.mana.value #=> 0
+
+# ... and against max_value
+character.mana.maximum = 200
+character.mana.value = 300
+character.mana.normalize_max!
+character.mana.value #=> 200
+```
+
+You can also override the default normalization by passing an `:underflow` or `:overflow` option with a boolean as a value. You can do this with any of the arithmetic methods. It would look like this:
+
+```
+# Allow Overflow
+character.mana.minimum = 0
+character.mana.maximum = 100
+character.mana.value #=> 100
+character.mana.adjust(120, {overflow: true})
+character.mana.value #=> 120
+
+# Allow Underflow
+character.mana.minimum = 0
+character.mana.maximum = 100
+character.mana.value #=> 100
+character.mana.adjust(-120, {underflow: true})
+character.mana.value #=> -20
+```
 
 
