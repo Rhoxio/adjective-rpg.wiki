@@ -42,8 +42,13 @@ end
 There are alias methods for ease of use. They map like this:
 ```Ruby
 self.class.send(:alias_method, :value, :current_value)
+self.class.send(:alias_method, :value=, :current_value=)
+
 self.class.send(:alias_method, :maximum, :max_value)
+self.class.send(:alias_method, :maximum=, :max_value=)
+
 self.class.send(:alias_method, :minimum, :min_value)
+self.class.send(:alias_method, :minimum=, :min_value=)
 ```
 
 You can use `value` instead of `current_value`, for example. 
