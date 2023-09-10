@@ -215,9 +215,23 @@ The more consideration I give this, the more I am seeing the abstraction follow 
 
 Yeah, I like the name Capacitable. It aptly describes the functionality, and it makes sense in both the Applicable and Storable contexts. 
 
+---
+
 ### Capacitable
 
 **Need to ideate this, but this was a great design and thinking session. I have a super clear plan moving forward.**
+
+This may end up just being a drop-in replacement for storable outside of utility methods. I keep seeing patterns like this with when I go to ideate. 
+
+The basis is that it uses Strategies to allow for arrays to be searched, sorted, and accessed using expressions versus static rules. I should also provide a small library of procs to support common operations.
+
+It's best to dynamically generate the 'container name' methods using `define_method` or something similar. These don't need to be singleton necessarily, but maybe passing an option for this in case they want to use it for specific singleton classes like global resource managers might end up being worthwhile. I don't know how they will be using it, but the assumed default will be instance-based. 
+
+All I really need is for them to pass a reference to the init_capacitable method as a 'named label' which is how I inflect against the method names on the eigen itself. There might be a way to inflect against the ivar itself, or I could have them set up a method on the parent class that always returns a reference to the module without having to explicitly pass a symbolic/named reference to it. It would need to be an array of labels, as multiple Capacitable arrays would be present and in need of specific access delegation. 
+
+Really, I think it just needs the reference passed in some way and will always amend the given attribute/array/returned object from their getter/setter. The rest should be standard CRUD array-type operations. IT does need to be accessible by Rails convention, but AR does a pretty good job of emulating the exact behavior of standard array methods. It's probably not a large concern unless something specific comes up in testing.
+
+Going to go ahead and start prototyping it out. I'll come back to this doc if I need clarity.
 
 ---
 ## OLD SHITTY PLAN & Testing ENV
