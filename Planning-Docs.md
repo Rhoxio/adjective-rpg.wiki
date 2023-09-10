@@ -174,6 +174,51 @@ subtract
 
 This is a good starting point. I'll go with this and iterate from here. 
 
+The basis for the module was simple enough. There's more details about the end-result in the actual docs for it.
+
+### Statusable & Applicable
+
+Reflecting upon this, I came to the conclusion that I will need the base module to extend the class that is the actual Status and another module to extend the behavior of the eigenclass. 
+
+Applicable is the module that holds the data (an array) that the Statusable classes will be contained in. This is important, as there needs to be an instance-level access point to be passed into the Statusable module itself to ensure that the correct statuses are selected and worked with.
+
+This functionality needs to be fundamentally separated from other modules, and the temptation to integrate it using DSL with Temporable is there. It's not wholly justified however, as statuses can be eternal buffs or 'hidden' values depending on implementation. Sure, having the status provide the ability to be affected by 'tick' functionality is important, but the fact remains that Temporable also needs to handle data in a completely modular fashion as well. Providing a selector from Applicable is probably the best route, as Strategy patterns are going to become more prominent and direct dependency injection that is proc-based is very honestly the most modular and flexible way to construct the Statusable and Temporable modules as it is. 
+
+I imagine most of these modular and flexible solutions will require some small pieces of DSL based on context, but keeping that to a minimum will be crucial. I imagine it's going to end up looking something like the old 'modifiers' I had set up in the Adjective build from 4 years ago. THe primary difference I'm seeing from that implementation and this one is that it was using specific hash names. Theoretically, I could just pass in object references... but there's still the issue of cleanly targeting attributes without producing large amounts of overhead.
+
+This could be solved with a typing system, but I don't have that luxury. I also have to take into consideration...
+
+Well... in the other modules, passing an object reference and trusting the object in there is able to competently handle it's method calls and implementation outside of the code in Statusable/Applicable is simply a baseline expectation. So...
+
+What are the advantages of passing object references versus constructing hashes and applying `class.send(:method_name, :args)` to them?
+
+1. It allows for a more flexible proc interface with the passed object. Using raw setter/getter values is inflexible, as some classes will need to pass values to a method directly or execute more code in a stricter context. **Definitely need to use passed object references to procs and blocks**.
+
+2. Using hashes would work, but the issue is that I'd have to define named strategies....
+
+Actually, object references to procs that do things in encapsulated ways makes SO much more sense as I think through it. It just reduces structural complexity and edge-casing by so much.
+
+Applicable can also be used as an armor/weapons system. I can have them define the 'applicable' arrays on initialization and use metaprograming to ensure that the two containers have methods generated for each. This also greatly decouples Applicable from Statusable, which was a baseline assumption I had about the modules and their relationship. It'll require a little more code and some more complexity, but  the functionality tradeoff is insaneley better and fills so many more use cases.
+
+So this kind of turned into how Applicable is going to be implemented instead of Statusable, and I'm, ok with that.
+
+As for data schema, it's going to make setting up automatic migrations a lot trickier. It honestly might make more sense to just omit migrations for this entirely, as there's no good way to initialize the class before the table exists with AR. I keep running into this problem, but I can write good documentation on how to set up these migrations to offset the absence of generators for the more dynamically generated fundctionality. It's the only reasonable thing to do at the moment.
+
+As for data, I don't think I need much more than an array that responds to its `class.thing_array`. 
+```
+given_array
+```
+
+> I need to be careful about creating n+1 queries with AR functionality, but can't directly implement Rails methods in without stupid casing and using larger method signatures with blocking and other techniques - if it becomes an issue, I can always write a submodule for handling arrays using Rails or vanilla Ruby. I don't think this is directly worth consideration in the initial build. It may be more a matter of providing examples of how to properly override the finder methods if the lib becomes more popular. No premature optimization, please! Just need it to work first. 
+
+The more consideration I give this, the more I am seeing the abstraction follow a pattern that would also be present in Storable. It seems like what I actually need is a module called `Containerable` or `Sortable` or `Findable` or something. `Capacitable` maybe? 
+
+Yeah, I like the name Capacitable. It aptly describes the functionality, and it makes sense in both the Applicable and Storable contexts. 
+
+### Capacitable
+
+**Need to ideate this, but this was a great design and thinking session. I have a super clear plan moving forward.**
+
 ---
 ## OLD SHITTY PLAN & Testing ENV
 
