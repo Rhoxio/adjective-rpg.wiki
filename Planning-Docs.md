@@ -233,6 +233,30 @@ Really, I think it just needs the reference passed in some way and will always a
 
 Going to go ahead and start prototyping it out. I'll come back to this doc if I need clarity.
 
+Ok, so I am at a point where I want to implement a strategy pattern. I feel like what I actually need to do is set up a 'register' for the procs themselves and have them create their procs and assign them into a singleton for access. The thing about it is that the procs will always take self as their only argument, and this lends power to the reusability if I don't have to specifically delegate which logic comes in an out of certain procs and how those are strictly formatted. This also allows them the flexibility to have chained procs or other logic present much more easily and with little to no delegation dependencies. 
+
+This means that there might need to be - yet another - module that acts as a singleton. 
+
+This makes a ton of sense overall, because registering the procs up-front allows them to be used in other places as a more advanced version of the 'modifers' stuff I was trying to implement in the old version. Letting them register and namespace it to certain modules might even be a slick form of modularization and encapsulation. 
+
+```
+Adjective::Callable.construct do |register|
+
+  namespace(:global) do 
+    assign(:default_sort, default_sort_proc)
+  end
+
+  namespace(:capacitable) do 
+    assign(:sort_by_nested_values, proc_object_to_sort_them)
+  end
+  
+end
+```
+
+This makes so much goddamn sense actually. The entrypoint can be pointed to in the config file or included in whatever ways they need it to be. This whole statusable/storable/capacitable rabbit hole just keeps taking me deeper, and the abstractions are just popping out like crazy. This makes so much sense to set up the strategies this way, too, because it's easily accessible with an `Adjective::Callable.capacitable` call to get a hash/object back. It's just SO much cleaner than I had hoped it would be, and it's not like setting up namespacing is hard. It's just keys that point to a collection of procs. 
+
+Ok, so building this alongside Capacitable seems like the idea here. 
+
 ---
 ## OLD SHITTY PLAN & Testing ENV
 
