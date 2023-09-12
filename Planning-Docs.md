@@ -237,6 +237,20 @@ Ok, so I am at a point where I want to implement a strategy pattern. I feel like
 
 This means that there might need to be - yet another - module that acts as a singleton. 
 
+I had some other thoughts about how this should work...
+
+**Common use cases of inventories actually has you transferring objects between them. It would also include stacking functionality.** 
+
+This creates an environment where specific behavior is, in fact, necessary. Stacking things is a matter of creating a symbolic reference in internal memory to a count. Having high stacking objects like money means that this needs to be a type of value representation versus having hundreds of Coin objects in the inventory. I could specialize it, or I can set up a face type of abstraction to handle it instead. This makes a lot more sense from a memory standpoint and would provide space for interesting and powerful seralization and deserialization. 
+
+When a large number of objects is transferred in a stack, the count in the destination would go up. The direction of the transfer matters, however, as doing it omnidirectionally would cause issues... in some way I thought of earlier but lost it?? It might have had to do with how the quantity is reduced in one and added to the other and ensuring that 'copies' aren't made and the relevant ID vales are actually pushed to the recipient? Yeah, that was it! It's not like stackable items receive a full serialization, but the objects created would still need to be fully representative of their origin.
+
+This also brings up the problem of multi-use items in game design - like items with charges. Theoretically, they would be grouped with items that contain the same number of charges, but I haven't seen a situation where non-full items are ever stacked together like that. I think the logic is probably something more along the lines of 'these don't have the same internal representation from a UI/usage perspective, and putting them in a stack makes for a totally confusing UI that's dependent on three different display numbers for their info baseline which is just super confusing'. It would make sense that this is a real UI concern, so I need to build it so items can be extracted and non-stacked if they have a method that matches a parameter, (like item.charges as :responds_to?(:charges)) and the value is different from the delegated maximum. They will have to give reference to a method or value that defines what a max_charge would be in this case, or I could have them provide a preexisting method or attribute that fits a naming convention (max_#name_of_attribute) and standardize it that way or a full override by passing an explicit method for me to :send against. 
+
+**So many considerations! Such good design practice, though. I'm getting more excited about the implementation and design challenges as I go through this stuff and think it out! I seriously feel like I'm 10x as good as I was 4 years ago. It helps when I just don't need to glue API data together and get to use hierarchy design techniques.**
+
+### Callable
+
 This makes a ton of sense overall, because registering the procs up-front allows them to be used in other places as a more advanced version of the 'modifers' stuff I was trying to implement in the old version. Letting them register and namespace it to certain modules might even be a slick form of modularization and encapsulation. 
 
 ```
