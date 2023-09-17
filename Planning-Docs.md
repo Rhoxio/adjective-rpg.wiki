@@ -249,6 +249,79 @@ This also brings up the problem of multi-use items in game design - like items w
 
 **So many considerations! Such good design practice, though. I'm getting more excited about the implementation and design challenges as I go through this stuff and think it out! I seriously feel like I'm 10x as good as I was 4 years ago. It helps when I just don't need to glue API data together and get to use hierarchy design techniques.**
 
+---
+
+Need to add the ability to have the storage of the containers be ordered and contain nil values for unused slots. They basically need to be able to organize their inventory if they want to. This is going to require some thought, as ordering stuff in arrays on initialization isn't straightforward - especially when you consider join tables and positioning in that aspect.
+
+Pulling out the nils for calculations isn't the problem - the problem is getting the nils filled back in. I never intended for them to be able to purely manage the bags with just array methods, so this isn't surprising. I think the real solution might be to lave the original collection alone and have them use the utility methods specifically. Collection should return the array with the nils already inserted...
+
+I also don't want to have to keep track of two states (internal and external, storage <-> collection) if I don't have to. The nil values should only appear in utility calls, not in static calls to the attribute itself. This would break AR functionality if I did that. This becomes significantly easier to not mix up specific items if I set an `identity_method` option that defaults to `id`, I think. I can serialize and desrialize in a map of something like:
+```
+class_name
+id
+position
+```
+
+Theoretically, there should be no conflicts if the class_name and id stuff is in there, as there should be no... wait. Thats not true. If they are going for an instance-based modular approach, this would break the functionality. It comes down to implementation details. Memory references aren't reliable, as moving things around doesn't guarantee the same space is used in the same slots.
+
+I basically need metadata for things like stacks as well, so maybe a serialized hash structure does make the most sense. I could also just use a struct for these, as I don't strictly need hash values. Apparently structs are faster too, so this might actually be more viable. I can keep object notation that way, too. 
+
+The struct pattern seems to be the best bet. This will give optional default support to `position` in reference to the bag itself. If `position` is nil, it just goes in the order it was serialized in. It will need to fill things with a position first and then fill in the non-position elements in the array filled from the front to the back. They get positions assigned automatically on serialization. If the Capacitable class supports position, it also sets this on the class itself. 
+
+If something is added to the serialized array, it needs to map back to the origin array and insert it into the correct position in the array based on the position in the serialized structs array. If they enter an item without a position, it fills the closest nil slot to the front and assigns. 
+
+The struct will be:
+```
+position
+item
+stack_size
+```
+
+How will the positions get assigned in an AR scenario though? I will have to rely on them not messing up the join tables or abusing inheritance to keep their schema clean. The most standard join looks something like this:
+```
+class CreateBagItems < ActiveRecord::Migration[6.0]
+  def change
+    create_table :project_tasks do |t|
+      t.integer :bag_id
+      t.integer :item_id
+      t.integer :position
+      # If stacking is enabled
+      t.integer :stack_size
+
+      t.timestamps
+    end
+  end
+end
+```
+
+Then, I could just take the position and fill the values into a nil-capped array by index. 
+
+The other edge case for functionality is the need to stack items. Stacked items would count toward the count and would be saved on the same table. There would need to be an option to include counts in the size calc as well as omit it. I would omit it by default, because most inventories don't reduce their size if something is stacked and are more concerned about item types than strict item count.
+
+It looks like I can build in automatic position saving using something like:
+```
+class Bag < ApplicationRecord
+  has_many :bag_items
+  has_many :items, through: :bag_items, order: :position
+
+  after_save :update_bag_order
+
+  private
+
+  def update_bag_order
+    # Loop through the associated tasks and update their order
+    items.each_with_index do |item, index|
+      bag_item = bag_items.find_by(item: item)
+      bag_item.update(position: item.position)
+    end
+  end
+end
+```
+
+This will need dynamic methods based on the base class's class, but the thoughts are the same overall. It would only need to defined if active record is enabled. 
+
+So this means that using collection in procs means... things have to change. Not by much, but they do need to change some.
+
 ### Callable
 
 This makes a ton of sense overall, because registering the procs up-front allows them to be used in other places as a more advanced version of the 'modifers' stuff I was trying to implement in the old version. Letting them register and namespace it to certain modules might even be a slick form of modularization and encapsulation. 
