@@ -318,7 +318,13 @@ class Bag < ApplicationRecord
 end
 ```
 
-This will need dynamic methods based on the base class's class, but the thoughts are the same overall. It would only need to defined if active record is enabled. 
+This will need dynamic methods based on the base class's class, but the thoughts are the same overall. It would only need to defined if active record is enabled.
+
+I am thinking about setting up `:modes` for Capacitable inventories.
+```
+infinite: infinite slots, boolean
+stacked: stacks items, boolean
+``` 
 
 So this means that using collection in procs means... things have to change. Not by much, but they do need to change some.
 
